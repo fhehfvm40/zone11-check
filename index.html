@@ -802,13 +802,11 @@
       text-overflow: ellipsis;
       line-height: 1.25;
     }
-    .cal-wrap.cal-thin .cal-ev,
-    .cal-wrap.cal-thin .cal-day-num {
+    .cal-ev.ev-thin {
       font-weight: 400;
       -webkit-text-stroke: 0px;
     }
-    .cal-wrap.cal-bold .cal-ev,
-    .cal-wrap.cal-bold .cal-day-num {
+    .cal-ev.ev-bold {
       font-weight: 800;
       -webkit-text-stroke: 0.35px currentColor;
     }
@@ -912,10 +910,7 @@
         <div class="cal-title" id="calTitle">2026년 4월</div>
         <button class="cal-nav-btn" onclick="moveCalMonth(1)">›</button>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button class="icon-btn" id="btnCalWeight" onclick="toggleCalWeight()">글씨: 굵게</button>
-        <button class="btn btn-primary" style="padding:7px 12px; font-size:13px;" onclick="openAddEventModal()">+ 일정 추가</button>
-      </div>
+      <button class="btn btn-primary" style="padding:7px 12px; font-size:13px;" onclick="openAddEventModal()">+ 일정 추가</button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-detail-box" id="calDetailBox"></div>
@@ -1012,16 +1007,25 @@
           <input type="date" id="evEnd" style="width:100%; padding:9px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; font-family:inherit;" />
         </div>
       </div>
-      <div class="form-field">
-        <label>색상 구분</label>
-        <select id="evColor">
-          <option value="white">흰색</option>
-          <option value="blue">파란색</option>
-          <option value="green">초록색</option>
-          <option value="yellow">노란색</option>
-          <option value="pink">핑크색</option>
-          <option value="red">빨간색</option>
-        </select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-field">
+          <label>색상 구분</label>
+          <select id="evColor">
+            <option value="white">흰색</option>
+            <option value="blue">파란색</option>
+            <option value="green">초록색</option>
+            <option value="yellow">노란색</option>
+            <option value="pink">핑크색</option>
+            <option value="red">빨간색</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>글씨 굵기</label>
+          <select id="evWeight">
+            <option value="bold">굵게</option>
+            <option value="thin">얇게</option>
+          </select>
+        </div>
       </div>
       <div class="form-field">
         <label>세부 메모 (시간·장소 등)</label>
@@ -1537,7 +1541,8 @@
         let evHtml = '';
         evs.slice(0, 3).forEach(ev => {
           const st = ev.sticker ? ev.sticker + ' ' : '';
-          evHtml += `<div class="cal-ev ev-${ev.color || 'blue'}">${st}${escapeHtml(ev.title)}</div>`;
+          const wCls = ev.weight === 'thin' ? 'ev-thin' : 'ev-bold';
+          evHtml += `<div class="cal-ev ev-${ev.color || 'blue'} ${wCls}">${st}${escapeHtml(ev.title)}</div>`;
         });
         if (evs.length > 3) {
           evHtml += `<div style="font-size:10px;color:var(--text-muted);font-weight:700;padding-left:2px;">+${evs.length - 3}건</div>`;
@@ -1692,6 +1697,7 @@
       document.getElementById('evStart').value = target;
       document.getElementById('evEnd').value = target;
       document.getElementById('evColor').value = 'pink';
+      document.getElementById('evWeight').value = 'bold';
       document.getElementById('evNote').value = '';
       document.getElementById('btnDeleteEvent').style.display = 'none';
       document.getElementById('eventModal').classList.add('open');
@@ -1709,6 +1715,7 @@
       document.getElementById('evStart').value = ev.start;
       document.getElementById('evEnd').value = ev.end || ev.start;
       document.getElementById('evColor').value = ev.color || 'blue';
+      document.getElementById('evWeight').value = ev.weight || 'bold';
       document.getElementById('evNote').value = ev.note || '';
       document.getElementById('btnDeleteEvent').style.display = 'inline-block';
       document.getElementById('eventModal').classList.add('open');
@@ -1724,6 +1731,7 @@
       }
       if (end < start) end = start;
       const color = document.getElementById('evColor').value;
+      const weight = document.getElementById('evWeight').value;
       const note = document.getElementById('evNote').value.trim();
       const customSt = document.getElementById('evCustomSticker').value.trim();
       const finalSticker = customSt || selectedEvSticker;
@@ -1731,9 +1739,9 @@
       if (!Array.isArray(state.schedules)) state.schedules = [];
       if (editingEventId) {
         const ev = state.schedules.find(x => x.id === editingEventId);
-        if (ev) { ev.title = title; ev.start = start; ev.end = end; ev.color = color; ev.note = note; ev.sticker = finalSticker; }
+        if (ev) { ev.title = title; ev.start = start; ev.end = end; ev.color = color; ev.weight = weight; ev.note = note; ev.sticker = finalSticker; }
       } else {
-        state.schedules.push({ id: 'ev_' + Date.now(), title, start, end, color, note, sticker: finalSticker });
+        state.schedules.push({ id: 'ev_' + Date.now(), title, start, end, color, weight, note, sticker: finalSticker });
       }
       selectedCalDate = start;
       calYear = Number(start.slice(0, 4));
@@ -2126,27 +2134,8 @@
       });
     }
 
-    // 달력 글씨 얇게 / 굵게 전환
-    const CAL_WEIGHT_KEY = 'zone11_cal_weight_v1';
-    let calWeight = localStorage.getItem(CAL_WEIGHT_KEY) || 'bold';
-
-    function applyCalWeight() {
-      const wrap = document.getElementById('calendarView');
-      const btn = document.getElementById('btnCalWeight');
-      wrap.classList.toggle('cal-thin', calWeight === 'thin');
-      wrap.classList.toggle('cal-bold', calWeight === 'bold');
-      if (btn) btn.textContent = calWeight === 'thin' ? '글씨: 얇게' : '글씨: 굵게';
-    }
-
-    function toggleCalWeight() {
-      calWeight = calWeight === 'bold' ? 'thin' : 'bold';
-      localStorage.setItem(CAL_WEIGHT_KEY, calWeight);
-      applyCalWeight();
-    }
-
     // 초기 화면 렌더링
     applyFontSettings();
-    applyCalWeight();
     setView(currentView);
     initUnlimitedStorage();
   </script>
