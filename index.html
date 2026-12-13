@@ -729,12 +729,13 @@
     .cal-dow:nth-child(1) { color: #dc2626; }
 
     .cal-cell {
-      min-height: 76px;
+      aspect-ratio: 1 / 1;
+      min-height: 88px;
       min-width: 0;
       overflow: hidden;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      padding: 4px 3px;
+      padding: 3px 3px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -782,9 +783,9 @@
     }
 
     .cal-day-num {
-      font-size: calc(16px * var(--fs-scale));
+      font-size: calc(12px * var(--fs-scale));
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.1;
       padding-left: 2px;
     }
     .cal-cell.sun .cal-day-num { color: #dc2626; }
@@ -793,14 +794,14 @@
     .cal-ev {
       display: block;
       max-width: 100%;
-      font-size: calc(13px * var(--fs-scale));
+      font-size: calc(11px * var(--fs-scale));
       font-weight: 700;
-      padding: 2px 4px;
+      padding: 1px 3px;
       border-radius: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.25;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
     }
     .cal-ev.ev-thin {
       font-weight: 400;
@@ -1539,14 +1540,11 @@
         ].filter(Boolean).join(' ');
 
         let evHtml = '';
-        evs.slice(0, 3).forEach(ev => {
+        evs.forEach(ev => {
           const st = ev.sticker ? ev.sticker + ' ' : '';
           const wCls = ev.weight === 'thin' ? 'ev-thin' : 'ev-bold';
           evHtml += `<div class="cal-ev ev-${ev.color || 'blue'} ${wCls}">${st}${escapeHtml(ev.title)}</div>`;
         });
-        if (evs.length > 3) {
-          evHtml += `<div style="font-size:10px;color:var(--text-muted);font-weight:700;padding-left:2px;">+${evs.length - 3}건</div>`;
-        }
 
         html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')"><div class="cal-day-head"><div class="cal-day-num">${day}</div>${daySticker ? `<span class="cal-day-sticker">${daySticker}</span>` : ''}</div>${evHtml}</div>`;
       }
