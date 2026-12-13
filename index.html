@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="theme-color" content="#ec4899" />
   <title>11구역 출석·회비 체크표</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #fff9fb;
       --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --border: #f3d5e5;
+      --border-strong: #e2b4cb;
       --text: #1e293b;
       --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-light: #eff6ff;
+      --primary: #ec4899;
+      --primary-light: #fdf2f8;
       --black-mark: #0f172a;
       --red-mark: #dc2626;
       --red-bg: #fef2f2;
@@ -48,10 +48,10 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: #2563eb;
+      background: #ec4899;
       color: #ffffff;
       padding: 12px 14px;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.16);
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.22);
     }
 
     .topbar-row {
@@ -94,7 +94,7 @@
     .view-btn {
       border: none;
       background: transparent;
-      color: #dbeafe;
+      color: #fce7f3;
       font-size: 13px;
       font-weight: 700;
       padding: 6px 11px;
@@ -104,7 +104,7 @@
 
     .view-btn.active {
       background: #ffffff;
-      color: #1e3a8a;
+      color: #be185d;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
     }
 
@@ -226,7 +226,7 @@
     .summary-bar {
       margin: 10px 12px 6px;
       background: var(--primary-light);
-      border: 1px solid #bfdbfe;
+      border: 1px solid #fbcfe8;
       border-radius: var(--radius);
       padding: 10px 14px;
       display: flex;
@@ -236,7 +236,7 @@
       gap: 8px;
       font-size: 13px;
       font-weight: 700;
-      color: #1e40af;
+      color: #be185d;
     }
 
     .summary-counts {
@@ -249,7 +249,7 @@
       background: #ffffff;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid #bfdbfe;
+      border: 1px solid #fbcfe8;
       font-size: 12px;
     }
 
@@ -395,11 +395,11 @@
     }
 
     .check-btn.state-black {
-      background: #eef2ff;
-      border-color: #334155;
+      background: #fdf2f8;
+      border-color: #db2777;
       color: var(--black-mark);
     }
-    .check-btn.state-black .col-name { color: #334155; }
+    .check-btn.state-black .col-name { color: #be185d; }
 
     .check-btn.state-red {
       background: var(--red-bg);
@@ -726,8 +726,42 @@
       background: #ffffff;
     }
     .cal-cell:nth-child(7n) { border-right: none; }
-    .cal-cell.empty { background: #f8fafc; cursor: default; }
-    .cal-cell.selected { background: #eff6ff; box-shadow: inset 0 0 0 2px var(--primary); }
+    .cal-cell.empty { background: #fff5f9; cursor: default; }
+    .cal-cell.selected { background: #fdf2f8; box-shadow: inset 0 0 0 2px var(--primary); }
+
+    .cal-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .cal-day-sticker {
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .sticker-picker {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .sticker-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      height: 36px;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sticker-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
 
     .cal-day-num {
       font-size: 12px;
@@ -889,10 +923,36 @@
     </div>
   </div>
 
+  <!-- 날짜 상태창 모달 -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <h2 id="dayModalTitle" style="margin:0;">4월 8일 일정</h2>
+        <button class="icon-btn" onclick="closeModal('dayModal')">닫기</button>
+      </div>
+      <div class="form-field">
+        <label>이 날의 스티커 / 이모티콘</label>
+        <div class="sticker-picker" id="dayStickerPicker"></div>
+      </div>
+      <div class="form-field" style="margin-top:12px;">
+        <label>등록된 일정</label>
+        <div id="dayModalList" class="cal-detail-list"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('dayModal')">닫기</button>
+        <button class="btn btn-primary" onclick="openAddEventFromDayModal()">+ 이 날 일정 추가</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 일정 추가/수정 모달 -->
   <div class="modal-backdrop" id="eventModal">
     <div class="modal">
       <h2 id="eventModalTitle">일정 추가</h2>
+      <div class="form-field">
+        <label>일정 스티커</label>
+        <div class="sticker-picker" id="evStickerPicker"></div>
+      </div>
       <div class="form-field">
         <label>일정 제목</label>
         <input type="text" id="evTitle" placeholder="예: 구역모임, 어머니회 전체모임" />
@@ -911,10 +971,10 @@
         <label>색상 구분</label>
         <select id="evColor">
           <option value="orange">주황색 (구역·중요)</option>
+          <option value="red">핑크·빨강 (필수·중요)</option>
           <option value="purple">보라색 (수련회·행사)</option>
           <option value="green">연두색 (정회·모임)</option>
-          <option value="blue">파란색 (교육·일반)</option>
-          <option value="red">빨간색 (필수·긴급)</option>
+          <option value="blue">하늘색 (교육·일반)</option>
         </select>
       </div>
       <div class="form-field">
@@ -1089,6 +1149,8 @@
     let calMonth = 4;
     let selectedCalDate = '2026-04-08';
     let editingEventId = null;
+    let selectedEvSticker = '';
+    const STICKERS = ['', '❤️', '🌸', '🙏', '🎂', '🍽️', '🧹', '🚗', '🏠', '📢', '✨', '⭐', '🎁', '🌿', '☕', '📝'];
 
     function loadState() {
       try {
@@ -1333,6 +1395,7 @@
         const dateStr = `${calYear}-${pad2(calMonth)}-${pad2(day)}`;
         const dow = (firstDow + day - 1) % 7;
         const evs = getEventsForDate(dateStr);
+        const daySticker = (state.dayStickers && state.dayStickers[dateStr]) ? state.dayStickers[dateStr] : '';
         const cls = [
           'cal-cell',
           dow === 0 ? 'sun' : dow === 6 ? 'sat' : '',
@@ -1341,13 +1404,14 @@
 
         let evHtml = '';
         evs.slice(0, 3).forEach(ev => {
-          evHtml += `<div class="cal-ev ev-${ev.color || 'blue'}">${escapeHtml(ev.title)}</div>`;
+          const st = ev.sticker ? ev.sticker + ' ' : '';
+          evHtml += `<div class="cal-ev ev-${ev.color || 'blue'}">${st}${escapeHtml(ev.title)}</div>`;
         });
         if (evs.length > 3) {
           evHtml += `<div style="font-size:10px;color:var(--text-muted);font-weight:700;padding-left:2px;">+${evs.length - 3}건</div>`;
         }
 
-        html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')"><div class="cal-day-num">${day}</div>${evHtml}</div>`;
+        html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')"><div class="cal-day-head"><div class="cal-day-num">${day}</div>${daySticker ? `<span class="cal-day-sticker">${daySticker}</span>` : ''}</div>${evHtml}</div>`;
       }
 
       const totalCells = firstDow + lastDate;
@@ -1362,6 +1426,80 @@
     function selectCalDate(dateStr) {
       selectedCalDate = dateStr;
       renderCalendar();
+      openDayModal(dateStr);
+    }
+
+    function openDayModal(dateStr) {
+      selectedCalDate = dateStr;
+      const parts = dateStr.split('-');
+      const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('dayModalTitle').textContent = `${Number(parts[1])}월 ${Number(parts[2])}일 (${dows[dObj.getDay()]})`;
+
+      const curDaySticker = (state.dayStickers && state.dayStickers[dateStr]) || '';
+      const picker = document.getElementById('dayStickerPicker');
+      picker.innerHTML = '';
+      STICKERS.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'sticker-btn' + (curDaySticker === st ? ' active' : '');
+        btn.textContent = st || '없음';
+        if (!st) btn.style.fontSize = '11px';
+        btn.onclick = () => {
+          if (!state.dayStickers) state.dayStickers = {};
+          if (st) state.dayStickers[dateStr] = st;
+          else delete state.dayStickers[dateStr];
+          saveState();
+          renderCalendar();
+          openDayModal(dateStr);
+        };
+        picker.appendChild(btn);
+      });
+
+      const listEl = document.getElementById('dayModalList');
+      const evs = getEventsForDate(dateStr);
+      if (evs.length === 0) {
+        listEl.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:6px 0;">이 날 등록된 일정이 없습니다.</div>`;
+      } else {
+        listEl.innerHTML = '';
+        evs.forEach(ev => {
+          const rangeText = ev.end && ev.end !== ev.start ? `${ev.start.slice(5)} ~ ${ev.end.slice(5)}` : '';
+          const div = document.createElement('div');
+          div.className = 'cal-detail-item';
+          div.onclick = () => { closeModal('dayModal'); openEditEventModal(ev.id); };
+          div.innerHTML = `
+            <div>
+              <div style="font-size:14px; font-weight:800;">
+                <span class="cal-ev ev-${ev.color || 'blue'}" style="display:inline-block; margin-right:6px;">${ev.sticker || '●'}</span>${escapeHtml(ev.title)}
+              </div>
+              ${ev.note || rangeText ? `<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml([rangeText, ev.note].filter(Boolean).join(' · '))}</div>` : ''}
+            </div>
+            <span style="font-size:12px; font-weight:700; color:var(--primary);">수정</span>
+          `;
+          listEl.appendChild(div);
+        });
+      }
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    function openAddEventFromDayModal() {
+      closeModal('dayModal');
+      openAddEventModal(selectedCalDate);
+    }
+
+    function renderEvStickerPicker() {
+      const picker = document.getElementById('evStickerPicker');
+      picker.innerHTML = '';
+      STICKERS.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'sticker-btn' + (selectedEvSticker === st ? ' active' : '');
+        btn.textContent = st || '없음';
+        if (!st) btn.style.fontSize = '11px';
+        btn.onclick = () => {
+          selectedEvSticker = st;
+          renderEvStickerPicker();
+        };
+        picker.appendChild(btn);
+      });
     }
 
     function renderCalDetail() {
@@ -1402,6 +1540,8 @@
     function openAddEventModal(dateStr) {
       editingEventId = null;
       const target = dateStr || selectedCalDate || `${calYear}-${pad2(calMonth)}-01`;
+      selectedEvSticker = '';
+      renderEvStickerPicker();
       document.getElementById('eventModalTitle').textContent = '일정 추가';
       document.getElementById('evTitle').value = '';
       document.getElementById('evStart').value = target;
@@ -1416,6 +1556,8 @@
       const ev = (state.schedules || []).find(x => x.id === id);
       if (!ev) return;
       editingEventId = id;
+      selectedEvSticker = ev.sticker || '';
+      renderEvStickerPicker();
       document.getElementById('eventModalTitle').textContent = '일정 수정';
       document.getElementById('evTitle').value = ev.title;
       document.getElementById('evStart').value = ev.start;
@@ -1441,9 +1583,9 @@
       if (!Array.isArray(state.schedules)) state.schedules = [];
       if (editingEventId) {
         const ev = state.schedules.find(x => x.id === editingEventId);
-        if (ev) { ev.title = title; ev.start = start; ev.end = end; ev.color = color; ev.note = note; }
+        if (ev) { ev.title = title; ev.start = start; ev.end = end; ev.color = color; ev.note = note; ev.sticker = selectedEvSticker; }
       } else {
-        state.schedules.push({ id: 'ev_' + Date.now(), title, start, end, color, note });
+        state.schedules.push({ id: 'ev_' + Date.now(), title, start, end, color, note, sticker: selectedEvSticker });
       }
       selectedCalDate = start;
       calYear = Number(start.slice(0, 4));
@@ -1708,6 +1850,7 @@
         m.note = '';
       });
       state.schedules = [];
+      state.dayStickers = {};
       state.footerMemo = '';
       saveState();
       closeModal('menuModal');
