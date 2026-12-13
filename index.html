@@ -162,9 +162,9 @@
     }
 
     .pen-btn.active[data-pen="black"] {
-      border-color: var(--black-mark);
-      background: #f1f5f9;
-      color: var(--black-mark);
+      border-color: #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
     }
 
     .pen-btn.active[data-pen="red"] {
@@ -405,11 +405,11 @@
     }
 
     .check-btn.state-black {
-      background: #fdf2f8;
-      border-color: #db2777;
-      color: var(--black-mark);
+      background: #f0f9ff;
+      border-color: #38bdf8;
+      color: #0284c7;
     }
-    .check-btn.state-black .col-name { color: #be185d; }
+    .check-btn.state-black .col-name { color: #0369a1; }
 
     .check-btn.state-red {
       background: var(--red-bg);
@@ -433,8 +433,8 @@
     .table-scroll {
       overflow: auto;
       max-height: calc(100vh - 200px);
-      background: #f5fdfb;
-      border: 1.5px solid #99f6e4;
+      background: #f7fbfa;
+      border: 1.5px solid #cde5e0;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
@@ -448,7 +448,7 @@
 
     table.sheet th,
     table.sheet td {
-      border: 1px solid #ccfbf1;
+      border: 1px solid #e2f0ed;
       text-align: center;
       padding: 0;
       user-select: none;
@@ -458,23 +458,23 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: #ecfdf5;
+      background: #eef7f5;
       font-weight: 800;
-      color: #047857;
+      color: #3b6e66;
     }
 
     table.sheet thead tr:nth-child(1) th {
       height: 32px;
-      border-bottom: 1px solid #99f6e4;
+      border-bottom: 1px solid #cde5e0;
     }
 
     table.sheet thead tr:nth-child(2) th {
       top: 32px;
       height: 28px;
       font-size: calc(14px * var(--fs-scale));
-      background: #f5fdfb;
-      color: #059669;
-      border-bottom: 2px solid #99f6e4;
+      background: #f7fbfa;
+      color: #4f827a;
+      border-bottom: 2px solid #cde5e0;
     }
 
     table.sheet .col-sticky {
@@ -487,15 +487,15 @@
       padding: 6px 8px;
       font-weight: 800;
       font-size: calc(17px * var(--fs-scale));
-      border-right: 2px solid #99f6e4;
+      border-right: 2px solid #cde5e0;
       text-align: left;
       cursor: pointer;
     }
 
     table.sheet thead .col-sticky {
       z-index: 30;
-      background: #ecfdf5;
-      color: #047857;
+      background: #eef7f5;
+      color: #3b6e66;
       text-align: center;
     }
 
@@ -510,7 +510,7 @@
 
     table.sheet tr.row-gap td {
       height: 10px;
-      background: #ecfdf5;
+      background: #eef7f5;
     }
 
     table.sheet td.cell {
@@ -522,20 +522,20 @@
     }
 
     table.sheet td.cell:hover {
-      background: #ecfdf5;
+      background: #eef7f5;
     }
 
     table.sheet td.month-end,
     table.sheet th.month-end {
-      border-right: 2px solid #99f6e4;
+      border-right: 2px solid #cde5e0;
     }
 
     table.sheet td.cell-disabled {
-      background: #f5fdfb;
+      background: #f7fbfa;
       opacity: 0.55;
     }
 
-    .mark-black { color: var(--black-mark); }
+    .mark-black { color: #0284c7; background: #f0f9ff; }
     .mark-red { color: var(--red-mark); background: #fff5f5; }
     .mark-green { color: var(--green-mark); background: #f0fdf4; }
 
@@ -1371,7 +1371,7 @@
       };
 
       document.getElementById('summaryBar').innerHTML = `
-        <span>${currentMonth} 합계 <small style="font-weight:600;opacity:0.75">(검정:현금 / 빨강:계좌)</small></span>
+        <span>${currentMonth} 합계 <small style="font-weight:600;opacity:0.75">(하늘:현금 / 빨강:계좌)</small></span>
         <div class="summary-counts">
           <span class="summary-pill">${fmtSum(0)}</span>
           <span class="summary-pill">${fmtSum(1)}</span>
