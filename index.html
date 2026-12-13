@@ -1163,8 +1163,8 @@
     let currentPen = 'black';
     let editingMemberId = null;
     let calYear = 2026;
-    let calMonth = 4;
-    let selectedCalDate = '2026-04-08';
+    let calMonth = 12;
+    let selectedCalDate = '2026-12-14';
     let editingEventId = null;
     let selectedEvSticker = '';
     const STICKERS = ['', '😊', '🥰', '😆', '🙏', '❤️', '💖', '🌸', '☀️', '☔', '🎉', '🎂', '🍽️', '☕', '🚗', '🧹'];
@@ -1921,7 +1921,7 @@
     }
 
     function resetToPhotoDefault() {
-      if (!confirm('명단은 남기고 체크, 일년완납, 메모, 달력 일정을 모두 지울까요?')) return;
+      if (!confirm('전체 체크 내용과 일년완납, 메모, 달력 일정을 모두 지울까요?')) return;
       state.members.forEach(m => {
         m.checks = {};
         m.fullYear = false;
@@ -1933,7 +1933,12 @@
       state.memos = [];
       saveState();
       closeModal('menuModal');
-      render();
+      renderMonthTabs();
+      renderCards();
+      renderTable();
+      renderCalendar();
+      renderMemos();
+      alert('전체 체크 내용이 모두 지워졌습니다.');
     }
 
     // 초기 화면 렌더링
