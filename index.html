@@ -7,6 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#ec4899" />
   <title>11구역 출석·회비 체크표</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #fff9fb;
@@ -36,11 +39,15 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      font-family: 'Jua', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
       padding-bottom: 84px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
     }
 
     /* 상단 헤더 */
@@ -736,8 +743,9 @@
       gap: 2px;
     }
     .cal-day-sticker {
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
     }
 
     .sticker-picker {
@@ -750,8 +758,9 @@
       border: 1.5px solid var(--border);
       background: #ffffff;
       border-radius: 8px;
-      height: 36px;
-      font-size: 17px;
+      height: 38px;
+      font-size: 19px;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -931,8 +940,12 @@
         <button class="icon-btn" onclick="closeModal('dayModal')">닫기</button>
       </div>
       <div class="form-field">
-        <label>이 날의 스티커 / 이모티콘</label>
+        <label>이 날의 스티커 / 삼성 키보드 이모티콘</label>
         <div class="sticker-picker" id="dayStickerPicker"></div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <input type="text" id="dayCustomSticker" placeholder="삼성 키보드 이모티콘 직접 입력" style="flex:1; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:15px;" />
+          <button class="btn btn-primary" style="padding:8px 12px; font-size:13px;" onclick="applyCustomDaySticker()">적용</button>
+        </div>
       </div>
       <div class="form-field" style="margin-top:12px;">
         <label>등록된 일정</label>
@@ -950,8 +963,9 @@
     <div class="modal">
       <h2 id="eventModalTitle">일정 추가</h2>
       <div class="form-field">
-        <label>일정 스티커</label>
+        <label>일정 스티커 (삼성 키보드 이모티콘)</label>
         <div class="sticker-picker" id="evStickerPicker"></div>
+        <input type="text" id="evCustomSticker" placeholder="또는 삼성 키보드 이모티콘 직접 입력" style="margin-top:6px; width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:15px;" />
       </div>
       <div class="form-field">
         <label>일정 제목</label>
@@ -1150,7 +1164,7 @@
     let selectedCalDate = '2026-04-08';
     let editingEventId = null;
     let selectedEvSticker = '';
-    const STICKERS = ['', '❤️', '🌸', '🙏', '🎂', '🍽️', '🧹', '🚗', '🏠', '📢', '✨', '⭐', '🎁', '🌿', '☕', '📝'];
+    const STICKERS = ['', '😊', '🥰', '😆', '🙏', '❤️', '💖', '🌸', '☀️', '☔', '🎉', '🎂', '🍽️', '☕', '🚗', '🧹'];
 
     function loadState() {
       try {
@@ -1437,6 +1451,7 @@
       document.getElementById('dayModalTitle').textContent = `${Number(parts[1])}월 ${Number(parts[2])}일 (${dows[dObj.getDay()]})`;
 
       const curDaySticker = (state.dayStickers && state.dayStickers[dateStr]) || '';
+      document.getElementById('dayCustomSticker').value = curDaySticker;
       const picker = document.getElementById('dayStickerPicker');
       picker.innerHTML = '';
       STICKERS.forEach(st => {
@@ -1481,6 +1496,16 @@
       document.getElementById('dayModal').classList.add('open');
     }
 
+    function applyCustomDaySticker() {
+      const val = document.getElementById('dayCustomSticker').value.trim();
+      if (!state.dayStickers) state.dayStickers = {};
+      if (val) state.dayStickers[selectedCalDate] = val;
+      else delete state.dayStickers[selectedCalDate];
+      saveState();
+      renderCalendar();
+      openDayModal(selectedCalDate);
+    }
+
     function openAddEventFromDayModal() {
       closeModal('dayModal');
       openAddEventModal(selectedCalDate);
@@ -1496,6 +1521,7 @@
         if (!st) btn.style.fontSize = '11px';
         btn.onclick = () => {
           selectedEvSticker = st;
+          document.getElementById('evCustomSticker').value = st;
           renderEvStickerPicker();
         };
         picker.appendChild(btn);
@@ -1518,7 +1544,7 @@
             <div class="cal-detail-item" onclick="openEditEventModal('${ev.id}')">
               <div>
                 <div style="font-size:14px; font-weight:800;">
-                  <span class="cal-ev ev-${ev.color || 'blue'}" style="display:inline-block; margin-right:6px;">●</span>${escapeHtml(ev.title)}
+                  <span class="cal-ev ev-${ev.color || 'blue'}" style="display:inline-block; margin-right:6px;">${ev.sticker || '●'}</span>${escapeHtml(ev.title)}
                 </div>
                 ${ev.note || rangeText ? `<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml([rangeText, ev.note].filter(Boolean).join(' · '))}</div>` : ''}
               </div>
@@ -1541,6 +1567,7 @@
       editingEventId = null;
       const target = dateStr || selectedCalDate || `${calYear}-${pad2(calMonth)}-01`;
       selectedEvSticker = '';
+      document.getElementById('evCustomSticker').value = '';
       renderEvStickerPicker();
       document.getElementById('eventModalTitle').textContent = '일정 추가';
       document.getElementById('evTitle').value = '';
@@ -1557,6 +1584,7 @@
       if (!ev) return;
       editingEventId = id;
       selectedEvSticker = ev.sticker || '';
+      document.getElementById('evCustomSticker').value = selectedEvSticker;
       renderEvStickerPicker();
       document.getElementById('eventModalTitle').textContent = '일정 수정';
       document.getElementById('evTitle').value = ev.title;
@@ -1579,13 +1607,15 @@
       if (end < start) end = start;
       const color = document.getElementById('evColor').value;
       const note = document.getElementById('evNote').value.trim();
+      const customSt = document.getElementById('evCustomSticker').value.trim();
+      const finalSticker = customSt || selectedEvSticker;
 
       if (!Array.isArray(state.schedules)) state.schedules = [];
       if (editingEventId) {
         const ev = state.schedules.find(x => x.id === editingEventId);
-        if (ev) { ev.title = title; ev.start = start; ev.end = end; ev.color = color; ev.note = note; ev.sticker = selectedEvSticker; }
+        if (ev) { ev.title = title; ev.start = start; ev.end = end; ev.color = color; ev.note = note; ev.sticker = finalSticker; }
       } else {
-        state.schedules.push({ id: 'ev_' + Date.now(), title, start, end, color, note, sticker: selectedEvSticker });
+        state.schedules.push({ id: 'ev_' + Date.now(), title, start, end, color, note, sticker: finalSticker });
       }
       selectedCalDate = start;
       calYear = Number(start.slice(0, 4));
