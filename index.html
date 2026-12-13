@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>11구역 출석·회비 체크표</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --black-mark: #0f172a;
+      --red-mark: #dc2626;
+      --red-bg: #fef2f2;
+      --green-mark: #16a34a;
+      --green-bg: #dcfce7;
+      --orange-line: #f59e0b;
+      --orange-bg: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 84px;
+    }
+
+    /* 상단 헤더 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.16);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-area h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .badge-save {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .view-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 펜 도구 막대 */
+    .toolbar {
+      position: sticky;
+      top: 56px;
+      z-index: 45;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pen-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pen-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .pen-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pen-btn.active[data-pen="black"] {
+      border-color: var(--black-mark);
+      background: #f1f5f9;
+      color: var(--black-mark);
+    }
+
+    .pen-btn.active[data-pen="red"] {
+      border-color: var(--red-mark);
+      background: var(--red-bg);
+      color: var(--red-mark);
+    }
+
+    .pen-btn.active[data-pen="green"] {
+      border-color: var(--green-mark);
+      background: var(--green-bg);
+      color: var(--green-mark);
+    }
+
+    .pen-btn.active[data-pen="erase"] {
+      border-color: #64748b;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* 월 선택 탭 (모바일/월별 입력용) */
+    .month-tabs-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      overflow-x: auto;
+      display: flex;
+      gap: 6px;
+      scrollbar-width: none;
+    }
+    .month-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .month-tab {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .month-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 월별 요약 바 */
+    .summary-bar {
+      margin: 10px 12px 6px;
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+
+    .summary-counts {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .summary-pill {
+      background: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+    }
+
+    /* 쉽게 적기 (카드형 리스트 - Z 폴드 커버/세로 최적화) */
+    .cards-container {
+      padding: 6px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Z 폴드 펼쳤을 때 월별 입력도 2열로 깔끔하게 */
+    @media (min-width: 680px) {
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .group-divider {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 6px 4px 2px;
+      border-bottom: 1px dashed var(--border-strong);
+      margin-top: 4px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .member-card.full-year {
+      background: var(--orange-bg);
+      border-color: var(--orange-line);
+      border-left: 6px solid var(--orange-line);
+    }
+
+    .member-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .member-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .member-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tag-year {
+      font-size: 11px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .member-note {
+      font-size: 12px;
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .member-edit-btn {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .check-row.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .check-row.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .check-btn {
+      height: 50px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.06s ease;
+    }
+
+    .check-btn:active {
+      transform: scale(0.95);
+    }
+
+    .check-btn .col-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .check-btn .mark-val {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+      min-height: 22px;
+    }
+
+    .check-btn.state-black {
+      background: #eef2ff;
+      border-color: #334155;
+      color: var(--black-mark);
+    }
+    .check-btn.state-black .col-name { color: #334155; }
+
+    .check-btn.state-red {
+      background: var(--red-bg);
+      border-color: var(--red-mark);
+      color: var(--red-mark);
+    }
+    .check-btn.state-red .col-name { color: var(--red-mark); }
+
+    .check-btn.state-green {
+      background: var(--green-bg);
+      border-color: var(--green-mark);
+      color: var(--green-mark);
+    }
+    .check-btn.state-green .col-name { color: var(--green-mark); }
+
+    /* 전체 표 보기 (Z 폴드 펼쳤을 때 종이 표 그대로) */
+    .table-view-wrap {
+      padding: 10px 12px 24px;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: calc(100vh - 200px);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table.sheet {
+      border-collapse: collapse;
+      width: max-content;
+      font-size: 13px;
+    }
+
+    table.sheet th,
+    table.sheet td {
+      border: 1px solid var(--border);
+      text-align: center;
+      padding: 0;
+      user-select: none;
+    }
+
+    table.sheet thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #f1f5f9;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    table.sheet thead tr:nth-child(1) th {
+      height: 30px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    table.sheet thead tr:nth-child(2) th {
+      top: 30px;
+      height: 26px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    table.sheet .col-sticky {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      background: #ffffff;
+      min-width: 82px;
+      padding: 6px 8px;
+      font-weight: 800;
+      font-size: 14px;
+      border-right: 2px solid var(--border-strong);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    table.sheet thead .col-sticky {
+      z-index: 30;
+      background: #e2e8f0;
+      text-align: center;
+    }
+
+    table.sheet tr.row-full-year td {
+      background: #fffbeb;
+      box-shadow: inset 0 -2px 0 #f59e0b, inset 0 2px 0 #f59e0b;
+    }
+    table.sheet tr.row-full-year td.col-sticky {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    table.sheet tr.row-gap td {
+      height: 10px;
+      background: #e2e8f0;
+    }
+
+    table.sheet td.cell {
+      width: 32px;
+      height: 36px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    table.sheet td.cell:hover {
+      background: #f1f5f9;
+    }
+
+    table.sheet td.month-end,
+    table.sheet th.month-end {
+      border-right: 2px solid var(--border-strong);
+    }
+
+    table.sheet td.cell-disabled {
+      background: #f1f5f9;
+      opacity: 0.45;
+    }
+
+    .mark-black { color: var(--black-mark); }
+    .mark-red { color: var(--red-mark); background: #fff5f5; }
+    .mark-green { color: var(--green-mark); background: #f0fdf4; }
+
+    /* 하단 공통 메모 */
+    .footer-memo-box {
+      margin: 12px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .footer-memo-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .footer-memo-box textarea {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .form-field input[type="text"],
+    .form-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; margin-right: auto; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="title-area">
+        <h1>11구역 체크표</h1>
+        <span class="badge-save" id="saveStatus">자동저장됨</span>
+      </div>
+      <div class="view-switch">
+        <button class="view-btn active" id="btnCardView" onclick="setView('card')">쉽게 적기</button>
+        <button class="view-btn" id="btnTableView" onclick="setView('table')">전체 표</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="pen-group">
+      <span class="pen-label">구분:</span>
+      <button class="pen-btn active" data-pen="black" onclick="setPen('black')">✓ 현금</button>
+      <button class="pen-btn" data-pen="red" onclick="setPen('red')">✓ 계좌</button>
+      <button class="pen-btn" data-pen="erase" onclick="setPen('erase')">지우기</button>
+    </div>
+    <div class="action-group">
+      <button class="icon-btn" onclick="openAddMemberModal()">+ 명단 추가</button>
+      <button class="icon-btn" onclick="openMenuModal()">관리·백업</button>
+    </div>
+  </div>
+
+  <!-- 월 선택 탭 (쉽게 적기 모드용) -->
+  <div class="month-tabs-wrap" id="monthTabs"></div>
+
+  <!-- 쉽게 적기 모드 -->
+  <div id="cardView">
+    <div class="summary-bar" id="summaryBar"></div>
+    <div class="cards-container">
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+  </div>
+
+  <!-- 전체 표 모드 -->
+  <div id="tableView" class="table-view-wrap hidden">
+    <div class="table-scroll">
+      <table class="sheet" id="sheetTable"></table>
+    </div>
+  </div>
+
+  <!-- 하단 공통 메모 -->
+  <div class="footer-memo-box">
+    <label for="footerMemo">구역 메모 (자동 저장)</label>
+    <textarea id="footerMemo" placeholder="예: 이금택 6, 윤애자 5 구역회비 (6+6=12) 완납."></textarea>
+  </div>
+
+  <!-- 명단 수정/추가 모달 -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal">
+      <h2 id="memberModalTitle">명단 정보 수정</h2>
+      <div class="form-field">
+        <label>이름</label>
+        <input type="text" id="mName" placeholder="이름 입력" />
+      </div>
+      <div class="form-field">
+        <label>체크 항목 선택</label>
+        <select id="mColsMode">
+          <option value="m">봉사회 (구 · 식 · 봉)</option>
+          <option value="f">어머니회 (구 · 식 · 어)</option>
+          <option value="gs">은장회·청년회 (구 · 식)</option>
+          <option value="all">전체 (구 · 식 · 봉 · 어)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>특이사항 메모 (예: 구역회비 반만)</label>
+        <input type="text" id="mNote" placeholder="비워두셔도 됩니다" />
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="mFullYear" />
+        <span>일년완납 (주황색 강조 표시)</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="btnDeleteMember" onclick="deleteCurrentMember()">삭제</button>
+        <button class="btn btn-secondary" onclick="closeModal('memberModal')">취소</button>
+        <button class="btn btn-primary" onclick="saveMemberModal()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관리·백업 모달 -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal">
+      <h2>표 관리 및 백업</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+        입력한 내용은 기기에 자동 저장됩니다. 깃허브 토큰을 연결하면 휴대폰과 PC에서 같은 기록을 이어서 쓸 수 있습니다.
+      </p>
+
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary);">깃허브 동기화 (토큰)</div>
+        <div class="form-field">
+          <label>저장소 (아이디/저장소이름)</label>
+          <input type="text" id="ghRepo" placeholder="예: fhehfvm40/zone11-check" />
+        </div>
+        <div class="form-field">
+          <label>저장 파일 이름</label>
+          <input type="text" id="ghPath" value="data.json" placeholder="data.json" />
+        </div>
+        <div class="form-field" style="margin-bottom:8px;">
+          <label>깃허브 토큰 (이 기기에만 저장됨)</label>
+          <input type="password" id="ghToken" placeholder="ghp_... 또는 github_pat_..." style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:14px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-primary" onclick="pushToGitHub()">깃허브에 올리기</button>
+          <button class="btn btn-secondary" onclick="pullFromGitHub()">깃허브에서 받기</button>
+        </div>
+        <div id="ghStatusMsg" style="font-size:12px; margin-top:6px; font-weight:700; color:var(--text-muted);"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-secondary" onclick="exportBackup()">파일로 백업 저장 (내보내기)</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">백업 파일 불러오기</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        <hr style="border:none; border-top:1px solid var(--border); width:100%; margin:4px 0;" />
+        <button class="btn btn-danger" style="margin-right:0;" onclick="clearChecksOnly()">체크만 모두 비우기 (명단은 유지)</button>
+        <button class="btn btn-danger" style="margin-right:0;" onclick="resetToPhotoDefault()">사진 원본 상태로 되돌리기</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('menuModal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS = ['12월', '1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월'];
+    const COLS = ['구', '식', '봉', '어'];
+    const STORAGE_KEY = 'zone11_check_data_v3';
+
+    // 사진 속 원본 데이터 초기값 생성
+    function createInitialData() {
+      const mkChecks = (map) => ({ ...map });
+      const greenAllGu = () => {
+        const obj = {};
+        MONTHS.forEach(m => { obj[m] = ['g', '', '', '']; });
+        return obj;
+      };
+
+      const jo = greenAllGu();
+      ['12월','1월','2월','3월','4월','5월','6월','7월','8월'].forEach(m => { jo[m][1] = 'b'; });
+
+      const choi = greenAllGu();
+      ['12월','1월','2월','3월','4월','5월','6월','7월','8월'].forEach(m => { choi[m][1] = 'b'; });
+
+      return {
+        footerMemo: '이금택 6, 윤애자 5 구역회비 (6+6=12) 완납.',
+        members: [
+          // 은장회 (구·식)
+          { id: 'm1', colsMode: 'gs', name: '김범태', fullYear: false, note: '', checks: {} },
+          { id: 'm2', colsMode: 'gs', name: '김양환', fullYear: false, note: '', checks: {} },
+          { id: 'm3', colsMode: 'gs', name: '안종아', fullYear: false, note: '', checks: {} },
+          { id: 'm4', colsMode: 'gs', name: '이계춘', fullYear: false, note: '', checks: {} },
+          { id: 'm5', colsMode: 'gs', name: '조규점', fullYear: false, note: '구역회비 반만', checks: jo },
+          { id: 'm6', colsMode: 'gs', name: '최정애', fullYear: false, note: '구역회비 반만', checks: choi },
+
+          // 봉사회 (구·식·봉)
+          { id: 'm7', colsMode: 'm', name: '김성표', fullYear: false, note: '', checks: {} },
+          { id: 'm8', colsMode: 'm', name: '문성혁', fullYear: true, note: '일년완납', checks: {} },
+          { id: 'm9', colsMode: 'm', name: '송일기', fullYear: false, note: '', checks: {} },
+          { id: 'm10', colsMode: 'm', name: '신택호', fullYear: false, note: '', checks: {} },
+          {
+            id: 'm11', colsMode: 'm', name: '이영준', fullYear: false, note: '',
+            checks: mkChecks({
+              '12월': ['b','b','b',''], '1월': ['b','b','b',''], '2월': ['b','b','b',''],
+              '3월': ['b','b','b',''], '4월': ['b','b','b',''], '5월': ['b','b','b',''],
+              '6월': ['b','b','b',''], '7월': ['b','b','b',''], '8월': ['b','b','b','']
+            })
+          },
+          { id: 'm12', colsMode: 'm', name: '이현호', fullYear: false, note: '', checks: {} },
+          { id: 'm13', colsMode: 'm', name: '전종문', fullYear: false, note: '', checks: {} },
+
+          // 어머니회 (구·식·어)
+          { id: 'm14', colsMode: 'f', name: '강정인', fullYear: false, note: '', checks: {} },
+          { id: 'm15', colsMode: 'f', name: '김숙희A', fullYear: false, note: '', checks: {} },
+          { id: 'm16', colsMode: 'f', name: '김지원', fullYear: false, note: '', checks: {} },
+          {
+            id: 'm17', colsMode: 'f', name: '배소영', fullYear: false, note: '',
+            checks: mkChecks({
+              '12월': ['b','b','','b'], '1월': ['b','b','','b'], '2월': ['b','b','','b'],
+              '3월': ['b','b','','b'], '4월': ['b','b','','b'], '5월': ['b','b','','b'],
+              '6월': ['b','b','','b'], '7월': ['b','b','','b'], '8월': ['b','b','b','b']
+            })
+          },
+          { id: 'm18', colsMode: 'f', name: '이 현', fullYear: false, note: '', checks: {} },
+          {
+            id: 'm19', colsMode: 'f', name: '이도희', fullYear: false, note: '',
+            checks: mkChecks({
+              '12월': ['b','b','',''], '1월': ['r','r','',''], '2월': ['','r','','']
+            })
+          },
+          { id: 'm20', colsMode: 'f', name: '이혜령', fullYear: true, note: '일년완납', checks: {} },
+          { id: 'm21', colsMode: 'f', name: '정서희', fullYear: false, note: '', checks: {} },
+
+          // 청년회 (구·식)
+          {
+            id: 'm22', colsMode: 'gs', name: '김덕진', fullYear: false, note: '',
+            checks: mkChecks({
+              '12월': ['b','b','',''], '1월': ['b','b','',''], '2월': ['b','b','',''],
+              '3월': ['b','b','',''], '4월': ['b','b','',''], '5월': ['b','b','',''],
+              '6월': ['b','b','',''], '7월': ['b','b','',''], '8월': ['b','b','','']
+            })
+          },
+          { id: 'm23', colsMode: 'gs', name: '김영우', fullYear: false, note: '', checks: {} },
+          { id: 'm24', colsMode: 'gs', name: '김한솔', fullYear: false, note: '', checks: {} },
+          { id: 'm25', colsMode: 'gs', name: '문현성', fullYear: false, note: '', checks: {} },
+          { id: 'm26', colsMode: 'gs', name: '문혜인', fullYear: false, note: '', checks: {} },
+          { id: 'm27', colsMode: 'gs', name: '송예원', fullYear: false, note: '', checks: {} }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentView = window.innerWidth >= 760 ? 'table' : 'card';
+    let currentMonth = '9월'; // 사진상 8월까지 작성되어 있어 바로 9월부터 적기 좋게 기본 선택
+    let currentPen = 'black';
+    let editingMemberId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createInitialData();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById('saveStatus');
+      el.textContent = '저장됨';
+      setTimeout(() => { el.textContent = '자동저장됨'; }, 1000);
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.getElementById('btnCardView').classList.toggle('active', view === 'card');
+      document.getElementById('btnTableView').classList.toggle('active', view === 'table');
+      document.getElementById('cardView').classList.toggle('hidden', view !== 'card');
+      document.getElementById('monthTabs').classList.toggle('hidden', view !== 'card');
+      document.getElementById('tableView').classList.toggle('hidden', view !== 'table');
+      render();
+    }
+
+    function setPen(pen) {
+      currentPen = pen;
+      document.querySelectorAll('.pen-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pen === pen);
+      });
+    }
+
+    function getVisibleIndices(m) {
+      const mode = m.colsMode || 'gs';
+      if (mode === 'm') return [0, 1, 2]; // 구, 식, 봉
+      if (mode === 'f') return [0, 1, 3]; // 구, 식, 어
+      if (mode === 'gs') return [0, 1]; // 구, 식
+      return [0, 1, 2, 3]; // 전체
+    }
+
+    function getMarkSymbol(val) {
+      if (val === 'b' || val === 'r') return '✓';
+      if (val === 'g') return '—';
+      return '';
+    }
+
+    function toggleCell(memberId, month, colIdx) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (!m.checks[month]) m.checks[month] = ['', '', '', ''];
+      const cur = m.checks[month][colIdx];
+
+      if (currentPen === 'erase') {
+        m.checks[month][colIdx] = '';
+      } else {
+        const penCode = currentPen === 'black' ? 'b' : currentPen === 'red' ? 'r' : 'g';
+        // 이미 같은 펜으로 표시돼 있으면 지우고, 아니면 해당 펜으로 표시
+        m.checks[month][colIdx] = (cur === penCode) ? '' : penCode;
+      }
+      saveState();
+      render();
+    }
+
+    function renderMonthTabs() {
+      const wrap = document.getElementById('monthTabs');
+      wrap.innerHTML = '';
+      MONTHS.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'month-tab' + (m === currentMonth ? ' active' : '');
+        btn.textContent = m;
+        btn.onclick = () => {
+          currentMonth = m;
+          render();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderCards() {
+      // 요약 계산 (현금/계좌 구분 포함)
+      const cashCounts = [0, 0, 0, 0];
+      const bankCounts = [0, 0, 0, 0];
+      state.members.forEach(m => {
+        const arr = m.checks[currentMonth] || ['', '', '', ''];
+        arr.forEach((v, i) => {
+          if (v === 'b') cashCounts[i]++;
+          else if (v === 'r') bankCounts[i]++;
+        });
+      });
+
+      const fmtSum = (i) => {
+        const tot = cashCounts[i] + bankCounts[i];
+        if (tot === 0) return `${COLS[i]} 0`;
+        if (bankCounts[i] === 0) return `${COLS[i]} ${tot}`;
+        return `${COLS[i]} ${tot} <small style="font-weight:600;opacity:0.8">(현${cashCounts[i]}·계${bankCounts[i]})</small>`;
+      };
+
+      document.getElementById('summaryBar').innerHTML = `
+        <span>${currentMonth} 합계 <small style="font-weight:600;opacity:0.75">(검정:현금 / 빨강:계좌)</small></span>
+        <div class="summary-counts">
+          <span class="summary-pill">${fmtSum(0)}</span>
+          <span class="summary-pill">${fmtSum(1)}</span>
+          <span class="summary-pill">${fmtSum(2)}</span>
+          <span class="summary-pill">${fmtSum(3)}</span>
+        </div>
+      `;
+
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
+
+      state.members.forEach(m => {
+
+        const card = document.createElement('div');
+        card.className = 'member-card' + (m.fullYear ? ' full-year' : '');
+
+        const arr = m.checks[currentMonth] || ['', '', '', ''];
+
+        const head = document.createElement('div');
+        head.className = 'member-head';
+        head.innerHTML = `
+          <div class="member-name-wrap">
+            <span class="member-name">${escapeHtml(m.name)}</span>
+            ${m.fullYear ? '<span class="tag-year">일년완납</span>' : ''}
+            ${m.note && m.note !== '일년완납' ? `<span class="member-note">${escapeHtml(m.note)}</span>` : ''}
+          </div>
+          <button class="member-edit-btn" onclick="openEditMemberModal('${m.id}')">수정</button>
+        `;
+        card.appendChild(head);
+
+        const row = document.createElement('div');
+        const visibleIndices = getVisibleIndices(m);
+        row.className = 'check-row' + (visibleIndices.length === 2 ? ' cols-2' : visibleIndices.length === 4 ? ' cols-4' : '');
+        visibleIndices.forEach((idx) => {
+          const colName = COLS[idx];
+          const val = arr[idx] || '';
+          const stateClass = val === 'b' ? 'state-black' : val === 'r' ? 'state-red' : val === 'g' ? 'state-green' : '';
+          const btn = document.createElement('button');
+          btn.className = `check-btn ${stateClass}`;
+          btn.innerHTML = `
+            <span class="col-name">${colName}</span>
+            <span class="mark-val">${getMarkSymbol(val)}</span>
+          `;
+          btn.onclick = () => toggleCell(m.id, currentMonth, idx);
+          row.appendChild(btn);
+        });
+        card.appendChild(row);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTable() {
+      const table = document.getElementById('sheetTable');
+      let html = '<thead><tr><th class="col-sticky" rowspan="2">11구역</th>';
+      MONTHS.forEach(m => {
+        html += `<th colspan="4" class="month-end">${m}</th>`;
+      });
+      html += '</tr><tr>';
+      MONTHS.forEach(() => {
+        COLS.forEach((c, idx) => {
+          html += `<th class="${idx === 3 ? 'month-end' : ''}">${c}</th>`;
+        });
+      });
+      html += '</tr></thead><tbody>';
+
+      state.members.forEach(m => {
+        html += `<tr class="${m.fullYear ? 'row-full-year' : ''}">`;
+        html += `<td class="col-sticky" onclick="openEditMemberModal('${m.id}')">${escapeHtml(m.name)}</td>`;
+
+        const visibleIndices = getVisibleIndices(m);
+        MONTHS.forEach(month => {
+          const arr = m.checks[month] || ['', '', '', ''];
+          COLS.forEach((_, idx) => {
+            const val = arr[idx] || '';
+            const isUnused = !visibleIndices.includes(idx) && !val;
+            const cls = [
+              'cell',
+              idx === 3 ? 'month-end' : '',
+              isUnused ? 'cell-disabled' : '',
+              val === 'b' ? 'mark-black' : val === 'r' ? 'mark-red' : val === 'g' ? 'mark-green' : ''
+            ].filter(Boolean).join(' ');
+            html += `<td class="${cls}" onclick="toggleCell('${m.id}','${month}',${idx})">${getMarkSymbol(val)}</td>`;
+          });
+        });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    function render() {
+      renderMonthTabs();
+      if (currentView === 'card') {
+        renderCards();
+      } else {
+        renderTable();
+      }
+      document.getElementById('footerMemo').value = state.footerMemo || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // 메모 자동 저장
+    document.getElementById('footerMemo').addEventListener('input', (e) => {
+      state.footerMemo = e.target.value;
+      saveState();
+    });
+
+    // 모달 제어
+    function openEditMemberModal(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      editingMemberId = id;
+      document.getElementById('memberModalTitle').textContent = '명단 정보 수정';
+      document.getElementById('mName').value = m.name;
+      document.getElementById('mColsMode').value = m.colsMode || 'gs';
+      document.getElementById('mNote').value = m.note || '';
+      document.getElementById('mFullYear').checked = !!m.fullYear;
+      document.getElementById('btnDeleteMember').style.display = 'inline-block';
+      document.getElementById('memberModal').classList.add('open');
+    }
+
+    function openAddMemberModal() {
+      editingMemberId = null;
+      document.getElementById('memberModalTitle').textContent = '새 이름 추가';
+      document.getElementById('mName').value = '';
+      document.getElementById('mColsMode').value = 'm';
+      document.getElementById('mNote').value = '';
+      document.getElementById('mFullYear').checked = false;
+      document.getElementById('btnDeleteMember').style.display = 'none';
+      document.getElementById('memberModal').classList.add('open');
+    }
+
+    function saveMemberModal() {
+      const name = document.getElementById('mName').value.trim();
+      if (!name) {
+        alert('이름을 입력해 주세요.');
+        return;
+      }
+      const colsMode = document.getElementById('mColsMode').value;
+      const note = document.getElementById('mNote').value.trim();
+      const fullYear = document.getElementById('mFullYear').checked;
+
+      if (editingMemberId) {
+        const m = state.members.find(x => x.id === editingMemberId);
+        if (m) {
+          m.name = name;
+          m.colsMode = colsMode;
+          m.note = note;
+          m.fullYear = fullYear;
+        }
+      } else {
+        state.members.push({
+          id: 'm_' + Date.now(),
+          group: '1',
+          colsMode,
+          name,
+          fullYear,
+          note,
+          checks: {}
+        });
+      }
+      saveState();
+      closeModal('memberModal');
+      render();
+    }
+
+    function deleteCurrentMember() {
+      if (!editingMemberId) return;
+      const m = state.members.find(x => x.id === editingMemberId);
+      if (!confirm(`'${m ? m.name : ''}' 님을 명단에서 삭제할까요?`)) return;
+      state.members = state.members.filter(x => x.id !== editingMemberId);
+      saveState();
+      closeModal('memberModal');
+      render();
+    }
+
+    function openMenuModal() {
+      const cfg = loadGhConfig();
+      document.getElementById('ghRepo').value = cfg.repo || 'fhehfvm40/zone11-check';
+      document.getElementById('ghPath').value = cfg.path || 'data.json';
+      document.getElementById('ghToken').value = cfg.token || '';
+      document.getElementById('ghStatusMsg').textContent = '';
+      document.getElementById('menuModal').classList.add('open');
+    }
+
+    const GH_CFG_KEY = 'zone11_gh_config_v1';
+    function loadGhConfig() {
+      try { return JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveGhConfig() {
+      const repo = document.getElementById('ghRepo').value.trim();
+      const path = document.getElementById('ghPath').value.trim() || 'data.json';
+      const token = document.getElementById('ghToken').value.trim();
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ repo, path, token }));
+      return { repo, path, token };
+    }
+    function setGhMsg(msg, isErr) {
+      const el = document.getElementById('ghStatusMsg');
+      el.textContent = msg;
+      el.style.color = isErr ? '#dc2626' : '#16a34a';
+    }
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function pushToGitHub() {
+      const { repo, path, token } = saveGhConfig();
+      if (!repo || !token) {
+        setGhMsg('저장소 이름과 깃허브 토큰을 입력해 주세요.', true);
+        return;
+      }
+      setGhMsg('깃허브에 올리는 중...', false);
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      try {
+        let sha = undefined;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          const err = await getRes.json().catch(() => ({}));
+          throw new Error(err.message || `조회 오류 (${getRes.status})`);
+        }
+        const body = {
+          message: `11구역 체크표 업데이트 (${new Date().toLocaleString('ko-KR')})`,
+          content: utf8ToBase64(JSON.stringify(state, null, 2)),
+          ...(sha ? { sha } : {})
+        };
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `저장 오류 (${putRes.status})`);
+        }
+        setGhMsg('깃허브에 안전하게 저장되었습니다!', false);
+      } catch (e) {
+        setGhMsg('실패: ' + e.message, true);
+      }
+    }
+
+    async function pullFromGitHub() {
+      const { repo, path, token } = saveGhConfig();
+      if (!repo || !token) {
+        setGhMsg('저장소 이름과 깃허브 토큰을 입력해 주세요.', true);
+        return;
+      }
+      setGhMsg('깃허브에서 불러오는 중...', false);
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?t=${Date.now()}`;
+      try {
+        const res = await fetch(apiUrl, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `불러오기 오류 (${res.status})`);
+        }
+        const data = await res.json();
+        const parsed = JSON.parse(base64ToUtf8(data.content));
+        if (!parsed || !Array.isArray(parsed.members)) {
+          throw new Error('올바른 체크표 데이터 형식이 아닙니다.');
+        }
+        state = parsed;
+        saveState();
+        render();
+        setGhMsg('깃허브에서 최신 기록을 불러왔습니다!', false);
+      } catch (e) {
+        setGhMsg('실패: ' + e.message, true);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `11구역_체크표_백업_${d}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.members)) {
+            state = parsed;
+            saveState();
+            closeModal('menuModal');
+            render();
+            alert('백업 파일을 불러왔습니다.');
+          } else {
+            alert('올바른 백업 파일이 아닙니다.');
+          }
+        } catch (err) {
+          alert('파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearChecksOnly() {
+      if (!confirm('명단은 그대로 두고 모든 체크 표시만 지울까요? (새 해 시작용)')) return;
+      state.members.forEach(m => { m.checks = {}; m.fullYear = false; });
+      saveState();
+      closeModal('menuModal');
+      render();
+    }
+
+    function resetToPhotoDefault() {
+      if (!confirm('처음 사진 속 데이터 상태로 되돌릴까요?')) return;
+      state = createInitialData();
+      saveState();
+      closeModal('menuModal');
+      render();
+    }
+
+    // 초기 화면 렌더링
+    setView(currentView);
+  </script>
+</body>
+</html>
