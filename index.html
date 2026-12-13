@@ -9,9 +9,11 @@
   <title>11구역 출석·회비 체크표</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --font-main: 'Nanum Pen Script', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      --fs-scale: 1;
       --bg: #fff9fb;
       --surface: #ffffff;
       --border: #f3d5e5;
@@ -39,8 +41,8 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: 'Nanum Pen Script', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-      font-size: 20px;
+      font-family: var(--font-main);
+      font-size: calc(20px * var(--fs-scale));
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
@@ -323,7 +325,7 @@
     }
 
     .member-name {
-      font-size: 23px;
+      font-size: calc(23px * var(--fs-scale));
       font-weight: 800;
       color: var(--text);
     }
@@ -388,7 +390,7 @@
     }
 
     .check-btn .col-name {
-      font-size: 14px;
+      font-size: calc(14px * var(--fs-scale));
       font-weight: 700;
       color: var(--text-muted);
       line-height: 1;
@@ -396,7 +398,7 @@
     }
 
     .check-btn .mark-val {
-      font-size: 24px;
+      font-size: calc(24px * var(--fs-scale));
       font-weight: 900;
       line-height: 1.1;
       min-height: 24px;
@@ -774,7 +776,7 @@
     }
 
     .cal-day-num {
-      font-size: 16px;
+      font-size: calc(16px * var(--fs-scale));
       font-weight: 800;
       line-height: 1.2;
       padding-left: 2px;
@@ -783,7 +785,7 @@
     .cal-cell.sat .cal-day-num { color: #2563eb; }
 
     .cal-ev {
-      font-size: 13px;
+      font-size: calc(13px * var(--fs-scale));
       font-weight: 700;
       padding: 2px 4px;
       border-radius: 4px;
@@ -858,6 +860,7 @@
     </div>
     <div class="action-group">
       <button class="icon-btn" id="btnTopAdd" onclick="openAddMemberModal()">+ 명단 추가</button>
+      <button class="icon-btn" onclick="openFontModal()">글씨 설정</button>
       <button class="icon-btn" onclick="resetToPhotoDefault()">원본 복원</button>
     </div>
   </div>
@@ -1003,6 +1006,24 @@
         <button class="btn btn-danger" id="btnDeleteEvent" onclick="deleteCurrentEvent()">삭제</button>
         <button class="btn btn-secondary" onclick="closeModal('eventModal')">취소</button>
         <button class="btn btn-primary" onclick="saveEventModal()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 글씨체·글씨 크기 설정 모달 -->
+  <div class="modal-backdrop" id="fontModal">
+    <div class="modal">
+      <h2>글씨체 및 크기 설정</h2>
+      <div class="form-field">
+        <label>글씨체 선택</label>
+        <div id="fontFamilyList" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+      </div>
+      <div class="form-field" style="margin-top:12px;">
+        <label>글씨 크기</label>
+        <div id="fontSizeList" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="closeModal('fontModal')">확인</button>
       </div>
     </div>
   </div>
@@ -1935,7 +1956,85 @@
       alert('체크한 내용이 모두 지워졌습니다.');
     }
 
+    // 글씨체 및 글씨 크기 설정
+    const FONT_CFG_KEY = 'zone11_font_cfg_v1';
+    const FONT_OPTIONS = [
+      { id: 'pen', label: '필기체 (나눔펜)', css: "'Nanum Pen Script', sans-serif" },
+      { id: 'gaegu', label: '손글씨 (개구체)', css: "'Gaegu', sans-serif" },
+      { id: 'jua', label: '동글체 (주아체)', css: "'Jua', sans-serif" },
+      { id: 'dodum', label: '깔끔체 (고운돋움)', css: "'Gowun Dodum', sans-serif" },
+      { id: 'gothic', label: '기본 고딕', css: "-apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif" }
+    ];
+    const SCALE_OPTIONS = [
+      { id: 0.85, label: '작게' },
+      { id: 1, label: '보통' },
+      { id: 1.2, label: '크게' },
+      { id: 1.4, label: '아주 크게' }
+    ];
+
+    let fontCfg = (() => {
+      try {
+        const raw = localStorage.getItem(FONT_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { fontId: 'pen', scale: 1 };
+    })();
+
+    function applyFontSettings() {
+      const opt = FONT_OPTIONS.find(x => x.id === fontCfg.fontId) || FONT_OPTIONS[0];
+      document.documentElement.style.setProperty('--font-main', opt.css);
+      document.documentElement.style.setProperty('--fs-scale', String(fontCfg.scale || 1));
+    }
+
+    function saveFontSettings() {
+      localStorage.setItem(FONT_CFG_KEY, JSON.stringify(fontCfg));
+      applyFontSettings();
+    }
+
+    function openFontModal() {
+      renderFontModal();
+      document.getElementById('fontModal').classList.add('open');
+    }
+
+    function renderFontModal() {
+      const fList = document.getElementById('fontFamilyList');
+      fList.innerHTML = '';
+      FONT_OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        const active = fontCfg.fontId === opt.id;
+        btn.className = 'btn ' + (active ? 'btn-primary' : 'btn-secondary');
+        btn.style.fontFamily = opt.css;
+        btn.style.fontSize = '16px';
+        btn.style.padding = '10px 8px';
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          fontCfg.fontId = opt.id;
+          saveFontSettings();
+          renderFontModal();
+        };
+        fList.appendChild(btn);
+      });
+
+      const sList = document.getElementById('fontSizeList');
+      sList.innerHTML = '';
+      SCALE_OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        const active = Number(fontCfg.scale) === opt.id;
+        btn.className = 'btn ' + (active ? 'btn-primary' : 'btn-secondary');
+        btn.style.padding = '9px 4px';
+        btn.style.fontSize = '14px';
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          fontCfg.scale = opt.id;
+          saveFontSettings();
+          renderFontModal();
+        };
+        sList.appendChild(btn);
+      });
+    }
+
     // 초기 화면 렌더링
+    applyFontSettings();
     setView(currentView);
   </script>
 </body>
