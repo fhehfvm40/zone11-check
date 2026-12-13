@@ -433,8 +433,8 @@
     .table-scroll {
       overflow: auto;
       max-height: calc(100vh - 200px);
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
@@ -442,12 +442,13 @@
     table.sheet {
       border-collapse: collapse;
       width: max-content;
-      font-size: 13px;
+      font-size: calc(15px * var(--fs-scale));
+      background: #ffffff;
     }
 
     table.sheet th,
     table.sheet td {
-      border: 1px solid var(--border);
+      border: 1px solid #bae6fd;
       text-align: center;
       padding: 0;
       user-select: none;
@@ -457,41 +458,44 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: #f1f5f9;
+      background: #e0f2fe;
       font-weight: 800;
-      color: var(--text);
+      color: #0369a1;
     }
 
     table.sheet thead tr:nth-child(1) th {
-      height: 30px;
-      border-bottom: 1px solid var(--border-strong);
+      height: 32px;
+      border-bottom: 1px solid #7dd3fc;
     }
 
     table.sheet thead tr:nth-child(2) th {
-      top: 30px;
-      height: 26px;
-      font-size: 12px;
-      color: var(--text-muted);
-      border-bottom: 2px solid var(--border-strong);
+      top: 32px;
+      height: 28px;
+      font-size: calc(14px * var(--fs-scale));
+      background: #f0f9ff;
+      color: #0284c7;
+      border-bottom: 2px solid #7dd3fc;
     }
 
     table.sheet .col-sticky {
       position: sticky;
       left: 0;
       z-index: 15;
-      background: #ffffff;
-      min-width: 82px;
+      background: #f0f9ff;
+      color: #0c4a6e;
+      min-width: 86px;
       padding: 6px 8px;
       font-weight: 800;
-      font-size: 14px;
-      border-right: 2px solid var(--border-strong);
+      font-size: calc(17px * var(--fs-scale));
+      border-right: 2px solid #7dd3fc;
       text-align: left;
       cursor: pointer;
     }
 
     table.sheet thead .col-sticky {
       z-index: 30;
-      background: #e2e8f0;
+      background: #bae6fd;
+      color: #0c4a6e;
       text-align: center;
     }
 
@@ -506,29 +510,29 @@
 
     table.sheet tr.row-gap td {
       height: 10px;
-      background: #e2e8f0;
+      background: #e0f2fe;
     }
 
     table.sheet td.cell {
-      width: 32px;
-      height: 36px;
-      font-size: 16px;
+      width: 34px;
+      height: 38px;
+      font-size: calc(18px * var(--fs-scale));
       font-weight: 900;
       cursor: pointer;
     }
 
     table.sheet td.cell:hover {
-      background: #f1f5f9;
+      background: #e0f2fe;
     }
 
     table.sheet td.month-end,
     table.sheet th.month-end {
-      border-right: 2px solid var(--border-strong);
+      border-right: 2px solid #7dd3fc;
     }
 
     table.sheet td.cell-disabled {
-      background: #f1f5f9;
-      opacity: 0.45;
+      background: #f0f9ff;
+      opacity: 0.55;
     }
 
     .mark-black { color: var(--black-mark); }
