@@ -895,8 +895,11 @@
 
   <!-- 하단 공통 메모 -->
   <div class="footer-memo-box">
-    <label for="footerMemo">구역 메모 (자동 저장)</label>
-    <textarea id="footerMemo" placeholder="예: 이금택 6, 윤애자 5 구역회비 (6+6=12) 완납."></textarea>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+      <label style="margin:0;">구역 메모 (자동 저장)</label>
+      <button class="btn btn-primary" style="padding:5px 11px; font-size:12px;" onclick="addZoneMemo()">+ 메모 추가</button>
+    </div>
+    <div id="memoList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 
   <!-- 명단 수정/추가 모달 -->
@@ -1374,7 +1377,7 @@
       } else {
         renderCalendar();
       }
-      document.getElementById('footerMemo').value = state.footerMemo || '';
+      renderMemos();
     }
 
     // 달력 일정 기능
@@ -1640,11 +1643,56 @@
       }[s]));
     }
 
-    // 메모 자동 저장
-    document.getElementById('footerMemo').addEventListener('input', (e) => {
-      state.footerMemo = e.target.value;
+    // 구역 메모 여러 개 관리 (자동 저장)
+    function ensureMemos() {
+      if (!Array.isArray(state.memos)) {
+        state.memos = state.footerMemo ? [state.footerMemo] : [''];
+        state.footerMemo = '';
+      }
+    }
+
+    function renderMemos() {
+      ensureMemos();
+      const list = document.getElementById('memoList');
+      list.innerHTML = '';
+      if (state.memos.length === 0) {
+        list.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:4px 0;">메모가 없습니다. '+ 메모 추가' 버튼을 눌러 적어보세요.</div>`;
+        return;
+      }
+      state.memos.forEach((text, idx) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:relative; display:flex; gap:6px; align-items:flex-start;';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.placeholder = `구역 메모 ${idx + 1}`;
+        ta.style.cssText = 'flex:1; min-height:48px;';
+        ta.addEventListener('input', (e) => {
+          state.memos[idx] = e.target.value;
+          saveState();
+        });
+        const delBtn = document.createElement('button');
+        delBtn.className = 'icon-btn';
+        delBtn.textContent = '삭제';
+        delBtn.style.cssText = 'padding:6px 9px; color:#dc2626; background:#fef2f2; border-color:#fecaca; flex-shrink:0;';
+        delBtn.onclick = () => {
+          state.memos.splice(idx, 1);
+          saveState();
+          renderMemos();
+        };
+        wrap.appendChild(ta);
+        wrap.appendChild(delBtn);
+        list.appendChild(wrap);
+      });
+    }
+
+    function addZoneMemo() {
+      ensureMemos();
+      state.memos.push('');
       saveState();
-    });
+      renderMemos();
+      const textareas = document.querySelectorAll('#memoList textarea');
+      if (textareas.length) textareas[textareas.length - 1].focus();
+    }
 
     // 모달 제어
     function openEditMemberModal(id) {
@@ -1882,6 +1930,7 @@
       state.schedules = [];
       state.dayStickers = {};
       state.footerMemo = '';
+      state.memos = [];
       saveState();
       closeModal('menuModal');
       render();
