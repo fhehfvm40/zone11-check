@@ -713,7 +713,7 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
     }
 
     .cal-dow {
@@ -730,6 +730,8 @@
 
     .cal-cell {
       min-height: 76px;
+      min-width: 0;
+      overflow: hidden;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       padding: 4px 3px;
@@ -789,6 +791,8 @@
     .cal-cell.sat .cal-day-num { color: #2563eb; }
 
     .cal-ev {
+      display: block;
+      max-width: 100%;
       font-size: calc(13px * var(--fs-scale));
       font-weight: 700;
       padding: 2px 4px;
@@ -798,11 +802,24 @@
       text-overflow: ellipsis;
       line-height: 1.25;
     }
-    .ev-orange { background: #ffedd5; color: #9a3412; border-left: 3px solid #f97316; }
+    .cal-wrap.cal-thin .cal-ev,
+    .cal-wrap.cal-thin .cal-day-num {
+      font-weight: 400;
+      -webkit-text-stroke: 0px;
+    }
+    .cal-wrap.cal-bold .cal-ev,
+    .cal-wrap.cal-bold .cal-day-num {
+      font-weight: 800;
+      -webkit-text-stroke: 0.35px currentColor;
+    }
+    .ev-white { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; border-left: 3px solid #94a3b8; }
     .ev-blue { background: #dbeafe; color: #1e40af; border-left: 3px solid #3b82f6; }
     .ev-green { background: #dcfce7; color: #166534; border-left: 3px solid #22c55e; }
-    .ev-purple { background: #f3e8ff; color: #6b21a8; border-left: 3px solid #a855f7; }
+    .ev-yellow { background: #fef9c3; color: #854d0e; border-left: 3px solid #eab308; }
+    .ev-pink { background: #fce7f3; color: #be185d; border-left: 3px solid #ec4899; }
     .ev-red { background: #fee2e2; color: #991b1b; border-left: 3px solid #ef4444; }
+    .ev-orange { background: #ffedd5; color: #9a3412; border-left: 3px solid #f97316; }
+    .ev-purple { background: #f3e8ff; color: #6b21a8; border-left: 3px solid #a855f7; }
 
     .cal-detail-box {
       margin-top: 10px;
@@ -895,7 +912,10 @@
         <div class="cal-title" id="calTitle">2026년 4월</div>
         <button class="cal-nav-btn" onclick="moveCalMonth(1)">›</button>
       </div>
-      <button class="btn btn-primary" style="padding:7px 12px; font-size:13px;" onclick="openAddEventModal()">+ 일정 추가</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="icon-btn" id="btnCalWeight" onclick="toggleCalWeight()">글씨: 굵게</button>
+        <button class="btn btn-primary" style="padding:7px 12px; font-size:13px;" onclick="openAddEventModal()">+ 일정 추가</button>
+      </div>
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-detail-box" id="calDetailBox"></div>
@@ -995,11 +1015,12 @@
       <div class="form-field">
         <label>색상 구분</label>
         <select id="evColor">
-          <option value="orange">주황색</option>
-          <option value="red">핑크·빨강</option>
-          <option value="purple">보라색</option>
-          <option value="green">연두색</option>
-          <option value="blue">하늘색</option>
+          <option value="white">흰색</option>
+          <option value="blue">파란색</option>
+          <option value="green">초록색</option>
+          <option value="yellow">노란색</option>
+          <option value="pink">핑크색</option>
+          <option value="red">빨간색</option>
         </select>
       </div>
       <div class="form-field">
@@ -1670,7 +1691,7 @@
       document.getElementById('evTitle').value = '';
       document.getElementById('evStart').value = target;
       document.getElementById('evEnd').value = target;
-      document.getElementById('evColor').value = 'orange';
+      document.getElementById('evColor').value = 'pink';
       document.getElementById('evNote').value = '';
       document.getElementById('btnDeleteEvent').style.display = 'none';
       document.getElementById('eventModal').classList.add('open');
@@ -2105,8 +2126,27 @@
       });
     }
 
+    // 달력 글씨 얇게 / 굵게 전환
+    const CAL_WEIGHT_KEY = 'zone11_cal_weight_v1';
+    let calWeight = localStorage.getItem(CAL_WEIGHT_KEY) || 'bold';
+
+    function applyCalWeight() {
+      const wrap = document.getElementById('calendarView');
+      const btn = document.getElementById('btnCalWeight');
+      wrap.classList.toggle('cal-thin', calWeight === 'thin');
+      wrap.classList.toggle('cal-bold', calWeight === 'bold');
+      if (btn) btn.textContent = calWeight === 'thin' ? '글씨: 얇게' : '글씨: 굵게';
+    }
+
+    function toggleCalWeight() {
+      calWeight = calWeight === 'bold' ? 'thin' : 'bold';
+      localStorage.setItem(CAL_WEIGHT_KEY, calWeight);
+      applyCalWeight();
+    }
+
     // 초기 화면 렌더링
     applyFontSettings();
+    applyCalWeight();
     setView(currentView);
     initUnlimitedStorage();
   </script>
