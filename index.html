@@ -1209,11 +1209,79 @@
       return createInitialData();
     }
 
+    const IDB_NAME = 'zone11_unlimited_db';
+    const IDB_STORE = 'appdata';
+
+    function openZoneDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('no indexedDB'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIdb(data) {
+      try {
+        const db = await openZoneDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function loadFromIdb() {
+      try {
+        const db = await openZoneDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      state._updatedAt = Date.now();
+      saveToIdb(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // localStorage 용량 초과 시에도 IndexedDB에는 무제한 저장됨
+      }
       const el = document.getElementById('saveStatus');
       el.textContent = '저장됨';
       setTimeout(() => { el.textContent = '자동저장됨'; }, 1000);
+    }
+
+    async function initUnlimitedStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        try { await navigator.storage.persist(); } catch (e) {}
+      }
+      const idbData = await loadFromIdb();
+      if (idbData && Array.isArray(idbData.members)) {
+        const idbTime = idbData._updatedAt || 0;
+        const lsTime = state._updatedAt || 0;
+        if (idbTime >= lsTime) {
+          state = idbData;
+          if (!Array.isArray(state.schedules)) state.schedules = createDefaultSchedules();
+          render();
+          return;
+        }
+      }
+      saveToIdb(state);
     }
 
     function setView(view) {
@@ -2040,6 +2108,7 @@
     // 초기 화면 렌더링
     applyFontSettings();
     setView(currentView);
+    initUnlimitedStorage();
   </script>
 </body>
 </html>
