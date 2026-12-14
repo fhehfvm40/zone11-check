@@ -1053,8 +1053,8 @@
         <div class="form-field">
           <label>글씨 굵기</label>
           <select id="evWeight">
-            <option value="bold">굵게</option>
             <option value="thin">얇게</option>
+            <option value="bold">굵게</option>
           </select>
         </div>
       </div>
@@ -1572,7 +1572,7 @@
         let evHtml = '';
         evs.forEach(ev => {
           const st = ev.sticker ? ev.sticker + ' ' : '';
-          const wCls = ev.weight === 'thin' ? 'ev-thin' : 'ev-bold';
+          const wCls = ev.weight === 'bold' ? 'ev-bold' : 'ev-thin';
           evHtml += `<div class="cal-ev ev-${ev.color || 'blue'} ${wCls}">${st}${escapeHtml(ev.title)}</div>`;
         });
 
@@ -1725,7 +1725,7 @@
       document.getElementById('evStart').value = target;
       document.getElementById('evEnd').value = target;
       document.getElementById('evColor').value = 'pink';
-      document.getElementById('evWeight').value = 'bold';
+      document.getElementById('evWeight').value = 'thin';
       document.getElementById('evNote').value = '';
       document.getElementById('btnDeleteEvent').style.display = 'none';
       document.getElementById('eventModal').classList.add('open');
@@ -1743,7 +1743,7 @@
       document.getElementById('evStart').value = ev.start;
       document.getElementById('evEnd').value = ev.end || ev.start;
       document.getElementById('evColor').value = ev.color || 'blue';
-      document.getElementById('evWeight').value = ev.weight || 'bold';
+      document.getElementById('evWeight').value = ev.weight || 'thin';
       document.getElementById('evNote').value = ev.note || '';
       document.getElementById('btnDeleteEvent').style.display = 'inline-block';
       document.getElementById('eventModal').classList.add('open');
