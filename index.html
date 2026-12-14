@@ -836,6 +836,26 @@
     .ev-lavender { background: #fae8ff; color: #86198f; border-left: 3px solid #d946ef; }
     .ev-gray { background: #f1f5f9; color: #334155; border-left: 3px solid #64748b; }
 
+    .color-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .color-opt {
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      border: 1.5px solid rgba(0,0,0,0.08);
+    }
+    .color-opt.active {
+      outline: 2.5px solid #0f172a;
+      outline-offset: 1px;
+    }
+
     .cal-detail-box {
       margin-top: 10px;
       background: var(--surface);
@@ -1024,39 +1044,16 @@
           <input type="date" id="evEnd" style="width:100%; padding:9px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; font-family:inherit;" />
         </div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div class="form-field">
-          <label>색상 구분</label>
-          <select id="evColor">
-            <option value="white">흰색</option>
-            <option value="pink">핑크색</option>
-            <option value="hotpink">진한 핑크</option>
-            <option value="red">빨간색</option>
-            <option value="coral">다홍색</option>
-            <option value="orange">주황색</option>
-            <option value="apricot">살구색</option>
-            <option value="yellow">노란색</option>
-            <option value="lemon">레몬색</option>
-            <option value="lime">연두색</option>
-            <option value="green">초록색</option>
-            <option value="mint">민트색</option>
-            <option value="teal">청록색</option>
-            <option value="sky">하늘색</option>
-            <option value="blue">파란색</option>
-            <option value="navy">남색</option>
-            <option value="indigo">진보라</option>
-            <option value="purple">보라색</option>
-            <option value="lavender">연보라색</option>
-            <option value="gray">회색</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label>글씨 굵기</label>
-          <select id="evWeight">
-            <option value="thin">얇게</option>
-            <option value="bold">굵게</option>
-          </select>
-        </div>
+      <div class="form-field">
+        <label>색상 구분</label>
+        <div class="color-picker" id="evColorPicker"></div>
+      </div>
+      <div class="form-field">
+        <label>글씨 굵기</label>
+        <select id="evWeight">
+          <option value="thin">얇게</option>
+          <option value="bold">굵게</option>
+        </select>
       </div>
       <div class="form-field">
         <label>세부 메모 (시간·장소 등)</label>
@@ -1249,6 +1246,29 @@
     let selectedCalDate = '2026-12-14';
     let editingEventId = null;
     let selectedEvSticker = '';
+    let selectedEvColor = 'pink';
+    const COLOR_OPTIONS = [
+      { id: 'white', label: '흰색' },
+      { id: 'pink', label: '핑크' },
+      { id: 'hotpink', label: '진핑크' },
+      { id: 'red', label: '빨강' },
+      { id: 'coral', label: '다홍' },
+      { id: 'orange', label: '주황' },
+      { id: 'apricot', label: '살구' },
+      { id: 'yellow', label: '노랑' },
+      { id: 'lemon', label: '레몬' },
+      { id: 'lime', label: '연두' },
+      { id: 'green', label: '초록' },
+      { id: 'mint', label: '민트' },
+      { id: 'teal', label: '청록' },
+      { id: 'sky', label: '하늘' },
+      { id: 'blue', label: '파랑' },
+      { id: 'navy', label: '남색' },
+      { id: 'indigo', label: '진보라' },
+      { id: 'purple', label: '보라' },
+      { id: 'lavender', label: '연보라' },
+      { id: 'gray', label: '회색' }
+    ];
     const STICKERS = ['', '😊', '🥰', '😆', '🙏', '❤️', '💖', '🌸', '☀️', '☔', '🎉', '🎂', '🍽️', '☕', '🚗', '🧹'];
 
     function loadState() {
@@ -1714,17 +1734,34 @@
       `;
     }
 
+    function renderEvColorPicker() {
+      const picker = document.getElementById('evColorPicker');
+      picker.innerHTML = '';
+      COLOR_OPTIONS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `color-opt ev-${c.id}` + (selectedEvColor === c.id ? ' active' : '');
+        btn.textContent = c.label;
+        btn.onclick = () => {
+          selectedEvColor = c.id;
+          renderEvColorPicker();
+        };
+        picker.appendChild(btn);
+      });
+    }
+
     function openAddEventModal(dateStr) {
       editingEventId = null;
       const target = dateStr || selectedCalDate || `${calYear}-${pad2(calMonth)}-01`;
       selectedEvSticker = '';
+      selectedEvColor = 'pink';
       document.getElementById('evCustomSticker').value = '';
       renderEvStickerPicker();
+      renderEvColorPicker();
       document.getElementById('eventModalTitle').textContent = '일정 추가';
       document.getElementById('evTitle').value = '';
       document.getElementById('evStart').value = target;
       document.getElementById('evEnd').value = target;
-      document.getElementById('evColor').value = 'pink';
       document.getElementById('evWeight').value = 'thin';
       document.getElementById('evNote').value = '';
       document.getElementById('btnDeleteEvent').style.display = 'none';
@@ -1736,13 +1773,14 @@
       if (!ev) return;
       editingEventId = id;
       selectedEvSticker = ev.sticker || '';
+      selectedEvColor = ev.color || 'blue';
       document.getElementById('evCustomSticker').value = selectedEvSticker;
       renderEvStickerPicker();
+      renderEvColorPicker();
       document.getElementById('eventModalTitle').textContent = '일정 수정';
       document.getElementById('evTitle').value = ev.title;
       document.getElementById('evStart').value = ev.start;
       document.getElementById('evEnd').value = ev.end || ev.start;
-      document.getElementById('evColor').value = ev.color || 'blue';
       document.getElementById('evWeight').value = ev.weight || 'thin';
       document.getElementById('evNote').value = ev.note || '';
       document.getElementById('btnDeleteEvent').style.display = 'inline-block';
@@ -1758,7 +1796,7 @@
         return;
       }
       if (end < start) end = start;
-      const color = document.getElementById('evColor').value;
+      const color = selectedEvColor || 'pink';
       const weight = document.getElementById('evWeight').value;
       const note = document.getElementById('evNote').value.trim();
       const customSt = document.getElementById('evCustomSticker').value.trim();
